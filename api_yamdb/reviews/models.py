@@ -78,22 +78,20 @@ class User(AbstractUser):
         return self.role == USER
 
     def __str__(self):
-        return (f'{self.username=} {self.email=} {self.role=}'
-                f'{self.bio[:20]=} {self.confirmation_code=}'
-                f'{self.first_name} {self.last_name}'
-                )
+        return f'{self.username} {self.email} ({self.role})'
 
 
 class BaseCategoryGenre(models.Model):
     """Базовая модель для Category и Genre."""
+
     name = models.CharField(
         max_length=256,
-        verbose_name='Название'
+        verbose_name='Название',
     )
     slug = models.SlugField(
         max_length=50,
         verbose_name='Идентификатор',
-        unique=True
+        unique=True,
     )
 
     class Meta:
@@ -113,7 +111,7 @@ class Category(BaseCategoryGenre):
 
 
 class Genre(BaseCategoryGenre):
-    """Модель жанры произведений."""
+    """Модель жанра произведений."""
 
     class Meta(BaseCategoryGenre.Meta):
         verbose_name = 'Жанр'
@@ -132,7 +130,7 @@ class Title(models.Model):
         verbose_name='Категория',
         null=True,
         blank=True,
-        on_delete=models.SET_NULL
+        on_delete=models.SET_NULL,
     )
     genre = models.ManyToManyField(
         Genre,
@@ -142,18 +140,18 @@ class Title(models.Model):
     )
     name = models.CharField(
         max_length=256,
-        verbose_name='Название'
+        verbose_name='Название',
     )
     year = models.SmallIntegerField(
         verbose_name='Год выпуска',
         validators=[
-            MaxValueValidator(actual_year)
-        ]
+            MaxValueValidator(actual_year),
+        ],
     )
     description = models.TextField(
         verbose_name='Описание',
         null=True,
-        blank=True
+        blank=True,
     )
 
     class Meta:
@@ -170,16 +168,16 @@ class MessageData(models.Model):
     """Базовая модель для Review и Comment."""
 
     text = models.TextField(
-        verbose_name='Отзыв'
+        verbose_name='Отзыв',
     )
     pub_date = models.DateTimeField(
         verbose_name='Дата публикации',
-        auto_now_add=True
+        auto_now_add=True,
     )
     author = models.ForeignKey(
         User,
         verbose_name='Автор',
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
     )
 
     class Meta:
@@ -190,23 +188,23 @@ class MessageData(models.Model):
     def __str__(self):
         return (f'{self.__class__.__name__} '
                 f'{self.text[:COMMENT_SYMBOLS]=} '
-                f'{self.author=} '
+                f'{self.author=}'
                 )
 
 
 class Review(MessageData):
-    """Модель отзывы."""
+    """Модель отзыва."""
 
     title = models.ForeignKey(
         Title,
         verbose_name='Произведение',
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
     )
     score = models.SmallIntegerField(
         verbose_name='Рейтинг',
         validators=[
-            MinValueValidator(MIN_RATING), MaxValueValidator(MAX_RATING)
-        ]
+            MinValueValidator(MIN_RATING), MaxValueValidator(MAX_RATING),
+        ],
     )
 
     class Meta(MessageData.Meta):
@@ -215,8 +213,8 @@ class Review(MessageData):
         constraints = [
             models.UniqueConstraint(
                 fields=['author', 'title'],
-                name='unique_author_title'
-            )
+                name='unique_author_title',
+            ),
         ]
 
     def __str__(self):
@@ -224,12 +222,12 @@ class Review(MessageData):
 
 
 class Comment(MessageData):
-    """Модель комментарии."""
+    """Модель комментария."""
 
     review = models.ForeignKey(
         Review,
         verbose_name='Комментарий',
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
     )
 
     class Meta(MessageData.Meta):
@@ -237,8 +235,7 @@ class Comment(MessageData):
         verbose_name_plural = 'Комментарии'
 
     def __str__(self):
-        def __str__(self):
-            return (f'{super().__str__()} '
-                    f'{self.review.author=} '
-                    f'{self.review.title.name=}'
-                    )
+        return (f'{super().__str__()} '
+                f'{self.review.author=} '
+                f'{self.review.title.name=}'
+                )
