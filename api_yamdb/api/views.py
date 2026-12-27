@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.db import IntegrityError
 from django.db.models import Avg
@@ -14,7 +12,14 @@ from rest_framework_simplejwt.tokens import AccessToken
 
 from api.filters import TitleFilter
 from api.utils import generate_confirmation_code, validate_confirmation_code
-from reviews.models import Category, Genre, Review, Title
+from reviews.models import (
+    Category,
+    Comment,
+    Genre,
+    Review,
+    Title,
+    User,
+)
 
 from .permissions import (
     IsAdmin,
@@ -101,7 +106,7 @@ class UserViewSet(viewsets.ModelViewSet):
     @action(
         methods=['GET', 'PATCH'],
         detail=False,
-        url_path=settings.FORBIDDEN_USERNAME,
+        url_path='me',
         permission_classes=[IsAuthenticated],
     )
     def me(self, request):
