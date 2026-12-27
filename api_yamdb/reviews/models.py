@@ -1,5 +1,3 @@
-import enum
-
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -16,7 +14,7 @@ MIN_RATING = 1
 MAX_RATING = 10
 
 
-class Role(enum.TextChoices):
+class Role(models.TextChoices):
     USER = 'user', 'Пользователь'
     MODERATOR = 'moderator', 'Модератор'
     ADMIN = 'admin', 'Администратор'
@@ -58,6 +56,9 @@ class User(AbstractUser):
         max_length=MAX_NAME_LENGTH,
         blank=True,
     )
+
+    class Meta(AbstractUser.Meta):
+        ordering = ('username',)
 
     @property
     def is_admin(self):
